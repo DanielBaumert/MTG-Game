@@ -4,8 +4,8 @@
 #![cfg_attr(not(feature = "dev"), windows_subsystem = "windows")]
 
 
+use Game::AppPlugin;
 use bevy::prelude::*;
-use starter::AppPlugin;
 
 fn main() -> AppExit {
     App::new()

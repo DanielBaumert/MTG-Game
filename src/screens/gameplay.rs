@@ -38,28 +38,30 @@ fn spawn_level(
 
 
 fn system_move_camera(
+    mut camera: Single<&mut Transform, With<Camera3d>>,
     time: Res<Time>,
     kb_input: Res<ButtonInput<KeyCode>>
 ) {
 
     let mut direction = Vec3::ZERO;
 
-    if kb_input.pressed(KeyCode::W) {
+    if kb_input.pressed(KeyCode::KeyW) {
         direction.y += 1.;
     }
-    if kb_input.pressed(KeyCode::S) {
+    if kb_input.pressed(KeyCode::KeyS) {
         direction.y -= 1.;
     }
 
-    if kb_input.pressed(KeyCode::A) {
+    if kb_input.pressed(KeyCode::KeyA) {
         direction.x -= 1.;
     }
-    if kb_input.pressed(KeyCode::D) {
+    if kb_input.pressed(KeyCode::KeyD) {
         direction.x += 1.;
     }
 
     let move_delta = direction.normalize_or_zero();
+    
     camera
         .translation
-        .smooth_nudge(&direction, CAMERA_DECAY_RATE, time.delta_secs());
+        .smooth_nudge(&move_delta, CAMERA_DECAY_RATE, time.delta_secs());
 }
