@@ -21,12 +21,12 @@ pub(super) fn plugin(app: &mut App) {
 fn spawn_level(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<ColorMaterial>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    print!("Spawning level...");
+    println!("Spawning level...");
     commands.spawn((
-        Mesh2d(meshes.add(Rectangle::new(40.0, 20.0))),
-        MeshMaterial2d(materials.add(Color::from(GREEN))),
+        Mesh3d(meshes.add(Rectangle::new(40.0, 20.0))),
+        MeshMaterial3d(materials.add(Color::from(GREEN))),
     ));
 
     commands.spawn((
@@ -72,6 +72,12 @@ fn system_move_camera(
 
     let move_delta = direction.normalize_or_zero();
 
+    if move_delta == Vec3::ZERO {
+        return;
+    }
+
+    // keep the camera's z position unchanged while moving on the x and y axes    
+    let move_delta = camera.translation + move_delta;
     camera
         .translation
         .smooth_nudge(&move_delta, CAMERA_DECAY_RATE, time.delta_secs());
