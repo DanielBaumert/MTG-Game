@@ -4,26 +4,26 @@ use bevy::{
         css::{GREEN, RED},
     },
     input::common_conditions::input_just_pressed,
-    prelude::*
+    prelude::*,
 };
 
 use crate::screens::Screen;
 
-
 const CAMERA_DECAY_RATE: f32 = 2.;
 
-pub(super) fn plugin(app: &mut App) { 
-    app.add_systems(OnEnter(Screen::Gameplay), spawn_level);
+pub(super) fn plugin(app: &mut App) {
+    app.add_systems(OnEnter(Screen::Gameplay), 
+    (spawn_level, setup_instructions));
     app.add_systems(Update, system_move_camera);
-}
 
+}
 
 fn spawn_level(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<ColorMaterial>>
-) { 
-
+    mut materials: ResMut<Assets<ColorMaterial>>,
+) {
+    print!("Spawning level...");
     commands.spawn((
         Mesh2d(meshes.add(Rectangle::new(40.0, 20.0))),
         MeshMaterial2d(materials.add(Color::from(GREEN))),
@@ -31,18 +31,29 @@ fn spawn_level(
 
     commands.spawn((
         Camera3d::default(),
-        Transform::from_xyz(0.0, 0.0, 15.0)
-            .looking_at(Vec3::ZERO, Vec3::Y)
+        Transform::from_xyz(0.0, 0.0, 100.0)
+            .looking_at(Vec3::ZERO, Vec3::Y),
     ));
 }
 
+fn setup_instructions(mut commands: Commands) {
+    println!("Move the light with WASD.\nThe camera will smoothly track the light.");
+    commands.spawn((
+        Text::new("Move the light with WASD.\nThe camera will smoothly track the light."),
+        Node {
+            position_type: PositionType::Absolute,
+            bottom: px(12),
+            left: px(12),
+            ..default()
+        },
+    ));
+}
 
 fn system_move_camera(
     mut camera: Single<&mut Transform, With<Camera3d>>,
     time: Res<Time>,
-    kb_input: Res<ButtonInput<KeyCode>>
+    kb_input: Res<ButtonInput<KeyCode>>,
 ) {
-
     let mut direction = Vec3::ZERO;
 
     if kb_input.pressed(KeyCode::KeyW) {
@@ -60,7 +71,7 @@ fn system_move_camera(
     }
 
     let move_delta = direction.normalize_or_zero();
-    
+
     camera
         .translation
         .smooth_nudge(&move_delta, CAMERA_DECAY_RATE, time.delta_secs());

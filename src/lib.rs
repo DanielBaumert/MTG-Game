@@ -7,10 +7,10 @@ mod screens;
 mod prelude {
     pub use super::*;
     pub use {
-        // components::*, 
-        plugins::*, 
-        // resources::*, 
-        // styles::*, 
+        // components::*,
+        plugins::*,
+        // resources::*,
+        // styles::*,
         // utils::*
     };
 }
@@ -27,4 +27,3 @@ impl Plugin for AppPlugin {
         ));
     }
 }
-
